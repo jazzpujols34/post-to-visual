@@ -254,6 +254,19 @@ it's fully reproducible with zero key.
   structure reads as empty/flashy next to a source full of cross-sections and mechanism diagrams.
   Draw the actual structure (e.g. a layer-stack cross-section, a labelled via, a CTE-mismatch
   warpage mechanism) as SVG; reserve AI images for one atmospheric hero at most.
+- **SVG arrowheads: define the marker pointing RIGHT (+x) and let `orient="auto"` rotate
+  it — never define it pointing down.** A marker whose path is `M0 0 L9 0 L4.5 9z` (apex at
+  bottom = points down) combined with `orient="auto"` double-rotates: on a downward line it
+  ends up sideways, on a rightward line it points down — both read as "箭頭怪怪的" (the arrow
+  looks off). Caught repeatedly in review — a single legend arrow first, then a downward and a
+  diagonal arrow in the same figure — before landing on one fix. Use ONE canonical marker per
+  colour: `<marker markerWidth="10" markerHeight="10" refX="7.5" refY="4.5" orient="auto"><path
+  d="M0,0 L9,4.5 L0,9 z" .../></marker>` (base on left edge, apex at right). `orient="auto"`
+  then aligns the apex to the path direction for ANY direction — a downward path gets a
+  correctly down-pointing head, a rightward path points right. Same marker works for vertical,
+  horizontal, and diagonal arrows. For a one-off arrow, drawing an explicit triangle in the
+  right orientation is also fine; the failure mode is only the down-pointing-marker-plus-
+  orient-auto combo.
 - Don't templatize the HTML. Re-structure per post; the value is in the visual decisions.
 - Odd card count in a 2-col grid leaves an ugly gap — promote the orphan to `card-full`.
 - `prefers-color-scheme` dark must define every accent token, or dark mode breaks.
