@@ -5,6 +5,25 @@
 > art batches, use the `generate-gallery-art` skill instead (that one also handles
 > GCS upload + Firestore queue).
 
+## When to reach for this (updated 2026-08-04)
+
+**Standing preference: use nano-banana 示意圖 MORE often than feels natural.** Jazz's instruction
+(2026-08-04) is to draw 示意圖 for concepts far more readily than the old "sparing / one hero at
+most" guidance allowed. On a normal explainer or thesis, budget **2–4 concept images**.
+
+Decision test — **"could a camera have taken this?"**
+
+| Answer | Medium |
+|---|---|
+| Yes, and the real thing exists | **REAL photo** — web-search it, credit it. Never generate a stand-in. |
+| No — it's an idea, mechanism, analogy, force, mood, before/after | **nano-banana 示意圖** ← default here, and take it often |
+| No — it's a labelled structure, exact proportion, or data | **SVG** (`svg-diagram` skill) |
+
+The one thing still banned is **substitution**: a generated image sitting where a real photo or a
+real schematic belongs. A 示意圖 *next to* a cross-section is good; a 示意圖 *instead of* one is the
+"empty and quite meaningless" failure from 2026-07-20. Also still true: images must carry no text
+(the model garbles it) — always Read every generated PNG before shipping.
+
 ## The env recipe (the part you forget)
 
 - **Model:** `gemini-3.1-flash-image-preview` ("nano banana"). Never downgrade to 2.0.

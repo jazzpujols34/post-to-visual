@@ -77,8 +77,18 @@ web-search it** and base the gloss on what you find. Most fundamentals (what HBM
 is) are already known and fine to explain directly — search the *novel* specifics, not the
 textbook basics. When a fact can't be confirmed by search, say so rather than invent it.
 
-### 2. Generate illustrations (the captured part) — OPTIONAL
-For metaphor / hero / atmospheric visuals, generate with nano banana.
+### 2. Generate illustrations (the captured part) — DEFAULT ON for concepts
+For metaphor / hero / atmospheric visuals **and for every concept the reader can't picture**,
+generate with nano banana.
+
+**Reach for 示意圖 more often than feels natural** (Jazz, 2026-08-04). Before building the page,
+list what it asserts that has no photographable referent — a mechanism, a process over time, an
+analogy, a force/flow, a before-vs-after — and draw each one. **2–4 concept 示意圖 on a normal
+piece** is the target, not one token hero. The decision test is **"could a camera have taken
+this?"**: yes → find the REAL photo and never generate it; no → nano-banana it. (This does not
+reopen the ban on generated stand-ins for real products, or on decorative metaphors replacing a
+schematic the source actually published — see the "technical / engineering pieces" gotcha.)
+
 **Read `knowledge/nano-banana-images.md` first** — it has the env recipe (which
 venv, model name, key location) and the prompt patterns (fixed palette, "no text"
 constraint, isometric flat vector, one-scene-per-job).
@@ -210,7 +220,11 @@ discipline"**: ENUMERATE FIRST, check EACH, never "the main points".
    Figure-only facts (rankings, spec tables, numbers that live only in a chart) are the
    easiest to silently drop, so they MUST be on the list. Use the provenance post as record.
 2. Enumerate every checkable item — each company, product/model number, spec/number, named
-   technology, named relationship, section. State the total: "N items to verify."
+   technology, named relationship, section — **including every number drawn INSIDE a diagram,
+   cross-checked against the prose beside it.** A figure's baked-in numbers must match the
+   body's numbers for the same claim (豐雲學堂 shipped an infographic saying ABF +2-4% while
+   its own prose said +15-20% — never reconciled; a skimmer gets the wrong number). State the
+   total: "N items to verify."
 3. Mark each `COVERED` / `PARTIAL` / `MISSING` against the built HTML. No skipping. Add back
    every `MISSING`/`PARTIAL`, or note in one line why it's deliberately out of scope.
 
@@ -245,6 +259,37 @@ climb + readiness-spectrum as SVG; interactive 5-question self-assessment; favic
 
 ## Gotchas
 
+- **LOCKED FORMAT (Jazz, 2026-07-24, after memory-hierarchy + agentic-app-server review
+  rounds): the approved page shape is —** (a) every `sec-lead` / `hero-sub` / TLDR broken into
+  short paragraphs, one idea each: opening hook line → one paragraph per concept (each starting
+  with the **bold term**) → closing consequence line; NEVER a wall of text; (b) section content
+  length as calibrated on agentic-app-server ("contents lengths is good") — rich 白話 explanation
+  with analogies, 2-3 levels of why-depth, but no padding; (c) for any vendor/self-defined
+  metric, include an honest-scope paragraph（它能與不能告訴你什麼）plus a plain-language analogy
+  (the AOPS 超商結帳 pattern). Maintain this format on every future build.
+- **Translation register: natural 繁中 tech-writing, not literal/colloquial coinages.** Jazz
+  flags awkward phrasing as 翻譯好一點 — e.g. 瓶頸「搬家」→ 瓶頸「移位／移向記憶體與儲存」,
+  「居然沒有比較忙」→「反而大部分時間是閒著的」. Read every heading and lead aloud in a
+  sell-side-report register before shipping; if it sounds like translated English or chat-speak,
+  rewrite it.
+- **SVG arrowheads part 3: on elbow/curved connectors whose FINAL straight segment is short
+  (≲20px), `orient="auto"` can render the head tilted (browser computes the tangent from the
+  preceding curve).** When every head in a group points the same direction, use an explicit
+  fixed orientation (`orient="0"` for right-pointing) instead of `auto` — tilt becomes
+  impossible. Keep `orient="auto"` only where directions genuinely vary AND the final straight
+  run is long. Caught twice on agentic-app-server's fan diagram (2026-07-24) — the elbow was
+  rebuilt with rounded Q-corners AND still needed `orient="0"` to sit straight.
+- **Stat-tile mini-charts must be self-explanatory — unlabeled two-bar comparisons and
+  bare donuts read as noise.** If the comparison needs context (which bar is which?), draw ONE
+  full-width labeled bar chart to real scale instead of three cryptic tiles (memory-hierarchy
+  「這三個圖很難理解」, 2026-07-23). Donuts stay for single-percentage tiles where the ring IS
+  the number. Label every bar with its value; draw to true scale.
+
+- **名詞小抄 markup is a locked convention (2026-07-11):** always use the `gitem` dialect —
+  `<dl class="gloss">` + `<div class="gitem"><dt>TERM <span class="en">EN</span></dt><dd>DEF</dd></div>`,
+  inside `<section id="glossary">`. jazzlien.com's `/glossary` portal build-time-extracts these blocks
+  (`personal-website-jazz/frontend/scripts/extract-glossary.mjs`); the extractor handles 7 legacy dialects
+  but nothing new may add an 8th — a page whose 名詞小抄 yields 0 parsed terms FAILS the site build (tripwire).
 - Image gen needs `google-genai` + `python-dotenv` (`pip install google-genai python-dotenv`).
   On the author's machine base anaconda lacks them — use `Jazz-Gallery/backend/venv/bin/python3`.
 - Nano banana garbles text — every image prompt MUST say "no text, no letters". Put
@@ -254,10 +299,16 @@ climb + readiness-spectrum as SVG; interactive 5-question self-assessment; favic
   JPEG-named-`.png` makes **LINE drop the OG image**. Verify with `file <img>` if unsure.
 - Don't reach for an AI image when the content is data. Diagram it (svg-diagram skill).
 - **For technical / engineering pieces, mirror the source's schematics with SVG — don't replace
-  them with a decorative metaphor.** A nano-banana "concept" image that doesn't show the real
-  structure reads as empty/flashy next to a source full of cross-sections and mechanism diagrams.
-  Draw the actual structure (e.g. a layer-stack cross-section, a labelled via, a CTE-mismatch
-  warpage mechanism) as SVG; reserve AI images for one atmospheric hero at most.
+  them with a decorative metaphor.** A nano-banana image put *where a real structure belongs* reads
+  as empty/flashy next to a source full of cross-sections. Draw the actual structure (layer-stack
+  cross-section, labelled via, CTE-mismatch warpage mechanism) as SVG.
+  **This is a rule about SUBSTITUTION, not a cap on image count** (clarified 2026-08-04). SVG and
+  nano-banana answer different questions and a good technical page carries both: SVG for "what is
+  the exact structure", 示意圖 for "why does this matter / what is this like". Don't let this gotcha
+  talk you out of the 2–4 concept 示意圖 step 2 asks for — the failure mode it guards against is a
+  metaphor *standing in for* a schematic, not a metaphor *next to* one.
+- **SVG arrowheads: define the marker pointing RIGHT (+x) and let `orient="auto"` rotate it — never define it pointing down.** A marker whose path is `M0 0 L9 0 L4.5 9z` (apex at bottom = points down) combined with `orient="auto"` double-rotates: on a downward line it ends up sideways, on a rightward line it points down — both read as "箭頭怪怪的". Jazz has flagged this 3× (microLED arrow, then both KV-cache + hierarchy arrows on inference-memory-demand). Use ONE canonical marker per colour: `<marker markerWidth="10" markerHeight="10" refX="7.5" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" .../></marker>` (base on left edge, apex at right). `orient="auto"` then aligns the apex to the path direction for ANY direction — a downward path gets a correctly down-pointing head, a rightward path points right. Same marker works for vertical, horizontal, and diagonal arrows. For a one-off arrow, drawing an explicit triangle in the right orientation is also fine; the failure mode is only the down-pointing-marker-plus-orient-auto combo.
+- **SVG arrowheads part 2: always set `markerUnits="userSpaceOnUse"` with a fixed ~11px marker.** The default is `markerUnits="strokeWidth"`, which SCALES the marker by the line's stroke-width — a 10-unit marker on a 2.2px stroke renders a ~22px head: a thin curve ending in a fat detached triangle, which Jazz reads as 「箭頭怪怪的」 even when the orientation is correct (4th arrow flag, humanoid-us-china flywheel loops, 2026-07-20). Canonical marker: `<marker markerUnits="userSpaceOnUse" markerWidth="11" markerHeight="11" refX="9" refY="5.5" orient="auto"><path d="M0,0 L10.5,5.5 L0,11 z"/></marker>` — head size then stays constant regardless of stroke width, so thin flow lines and thick loop-backs share one proportionate head.
 - Don't templatize the HTML. Re-structure per post; the value is in the visual decisions.
 - Odd card count in a 2-col grid leaves an ugly gap — promote the orphan to `card-full`.
 - `prefers-color-scheme` dark must define every accent token, or dark mode breaks.
@@ -303,12 +354,73 @@ climb + readiness-spectrum as SVG; interactive 5-question self-assessment; favic
   text alone missed a 6-chip tokens/sec ranking, a Digital/Analog/Hybrid CIM taxonomy, and a
   full spec-comparison table — every one of them figure-only. Skipping the pass = silently
   dropping the article's hardest data.
-- **`spec.json` must NOT live inside `*-assets/`.** Deploy does `cp -R <slug>-assets`, so a
-  spec dropped in there ships your nano-banana prompts to prod (deploy agent caught + stripped
-  it on Day 3/4). Store it one level up as `pages/<slug>.spec.json` with
-  `"out_dir": "<slug>-assets/images"` — only `images/` should ride along to the live site.
+- **`spec.json` lives in a sibling `specs/` folder — NEVER in `pages/` or inside `*-assets/`.**
+  (House layout locked 2026-06-15: `pages/` holds ONLY `<slug>.html` + `<slug>-assets/`;
+  build-input specs go in `<series>/specs/`, provenance notes in `posts/`.) Store it as
+  `specs/<slug>.spec.json` with `"out_dir": "../pages/<slug>-assets/images"` — out_dir is resolved
+  relative to the spec file, so it must climb back into `pages/`. Run gen from there:
+  `gen_illustrations.py specs/<slug>.spec.json`. Rationale: deploy does `cp -R <slug>-assets`, so
+  anything in `pages/` risks shipping (a spec inside `*-assets/` shipped prompts to prod on Day 3/4);
+  keeping `pages/` to just the deliverable makes it unshippable-by-accident. Prune transient cruft
+  (`*.review.html`, `.gstack/`, `.DS_Store`) with `tools/ptv-clean.sh`.
 - **Name the local asset folder with the live slug only — `<slug>-assets/`, NO `dayN-`
   prefix.** The page file/post keep the `dayN-` prefix (ordering), but the assets folder must
   match the live + OG path exactly so the in-page `<img src>`, the OG tags, and the deployed
   path all agree and the deploy step needs zero rename work. (Pre-2026-06 pages were
   day-prefixed and got renamed on deploy; Day 3/4 onward are slug-only at the source.)
+
+### Anti-slop visual + prose standard (Jazz, lpddr-datacenter review rounds, 2026-07-27)
+
+- **The signature diagram DRAWS the story's metaphor — never box-and-arrow it.** If the prose
+  says 懸崖, draw a terrain cross-section with an actual drop (plateau → dashed capacity limit
+  → big fall arrow with the number → low floor); if it says 天平/漏斗/金字塔, draw that shape.
+  Generic branch/flow skeletons are for genuinely branching logic ONLY, and max ONE per page —
+  the lpddr cliff and the decision tree originally shared the same skeleton and read as slop.
+  The money diagram should work standalone as the piece's social-share image.
+- **示意 × 實物對照註解圖（schematic × annotated-photo composite）— for any PHYSICAL structure,
+  the strongest form is both halves wired together.** Flat schematic on one side teaching the
+  abstraction, REAL photo on the other anchoring it, and leader lines mapping each schematic
+  layer/part onto the actual feature in the photo (pattern adopted from 豐雲學堂's ABF-substrate
+  figure, 2026-07-27: 晶片／IC載板／印刷電路板 each labeled once, wired to BOTH the schematic
+  layer and the corresponding spot on a real motherboard macro photo). Build it as ONE SVG:
+  draw the schematic, embed the photo via `<image href="<slug>-assets/images/…">` in the same
+  viewBox so annotations scale with it — never absolutely-position HTML labels over an `<img>`
+  (breaks on resize). Labels sit in the gutter, dot at the label end, leader line landing on the
+  photo feature in a high-contrast accent that survives the photo's own colors. The figure title
+  states the RELATIONSHIP as a claim（「上承晶片、下接印刷電路板，是連接兩者的關鍵中介層」）,
+  never just the object name. Photo credit under the figure. Two hard gates: (1) VERIFY what each
+  photo region actually is before pointing at it — a leader line to the wrong component is worse
+  than no photo (same family as the mechanism-verify rule in ptv-build); (2) no verifiable photo
+  → ship schematic-only, never annotate a guess. Note: `<image>` inside SVG is NOT an `<img>` —
+  the page still needs a real raster `<img>` somewhere for og:image.
+- **Never repeat the same chart skeleton for two adjacent datasets.** Two 4-bar charts in a row
+  (std vs 3x load) look like copy-paste even when the data differs. Ask what the SECOND figure
+  uniquely says — if it's "how things changed", encode the change itself (dumbbell/shift arrows:
+  open dot = before → arrow → value = after, color = worsened/converged, off-scale values get a
+  break glyph). One form per message.
+- **Panel/comparison diagrams: ONE consistent visual encoding across all panels.** Three
+  memory types each drawn with a different internal graphic (vertical bar / horizontal bars /
+  small block) = 「圖片怪怪的」. Same mark type, same baseline, only the measured dimension
+  varies (e.g. bar height = bandwidth). Qualitative charts get an explicit「示意，非實測數值」.
+- **No lonely stat tile — and pair the stats that only make sense together.** A single tile
+  stretched full-width reads as broken layout. Tiles ship in 2+; the strongest pairing completes
+  a synthesis the reader would otherwise have to do (6.8% "DRAM share of system power WITH
+  LPDDR" is misleadingly small until tile 2 adds "swap back to DDR5 → ≈4.3×, 兩成以上").
+  Two numbers whose meaning depends on each other must sit side by side.
+- **Hero prose rhythm (Jazz's edit pattern):** short declarative lead lines; enumerations get
+  one item per line (`<br>` list — the three-buyers pattern), not a comma run-on; the dramatic
+  number is TEASED in the hero（「意涵是什麼？我們一起來拆解」）, its explanation saved for the
+  body — don't spoil the conclusion in paragraph four of the hero. Transitions into diagrams as
+  short questions on their own line（「三者的定位差在哪？我們攤開來看清楚。」）.
+- **Section titles carry the story's tension, not a table of contents.**「測試設計：Meta 出題、
+  美光應試」beats「這次測試：誰、拿什麼測」. If a heading could sit on any article unchanged,
+  rewrite it. Applies to the PAGE title too — question-hook + scope-clause earns the click
+  (豐雲學堂:「誰把BT訂單讓出去了？美日韓台載板廠競爭力總評比」); a bare topic label undersells
+  a strong piece.
+- **Data-bearing / signature SVG diagrams get a small baked-in corner credit：**
+  「jazzlien.com/learn · <來源> · <YYYY.MM>」in muted `--text-tertiary`, bottom-right inside the
+  viewBox. Diagrams travel (screenshots, X threads, reposts) — sourcing that lives only in the
+  HTML caption is lost the moment the image leaves the page, and the URL is free attribution
+  (豐雲學堂 bakes 製表時間+資料來源 into every figure). Scope: the signature diagram and any
+  chart carrying real numbers; skip simple flow/branch/decoration SVGs. Nano-banana images stay
+  text-free per the anti-garble rule — their credit stays in the HTML caption.
