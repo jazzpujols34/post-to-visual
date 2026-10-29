@@ -1,9 +1,7 @@
 # Knowledge: Nano Banana (Gemini) Editorial Illustrations
 
 > How to generate clean editorial illustrations for HTML pages / posts / decks.
-> Read before generating any non-gallery illustration. For Jazz-Gallery / Kotori
-> art batches, use the `generate-gallery-art` skill instead (that one also handles
-> GCS upload + Firestore queue).
+> Read before generating any non-gallery illustration.
 
 ## When to reach for this (updated 2026-08-04)
 
@@ -64,6 +62,32 @@ These produced clean, on-brand results for the Software Factory page (2026-06):
 - **`svg-diagram` skill** → anything with labels, real numbers, matrices, flows.
   Crisp, themeable (light/dark via CSS vars), editable. The Software Factory page used
   AI images for the hero/metaphor and hand-built SVG for the level matrix and spectrum.
+
+## Object + overlay (Track C2) — the hybrid, added 2026-08-17
+
+There is a **third** mode, and it beats both of the above whenever the subject is a physical
+artefact (a busbar, a breaker, an FAU, a connector, a cold plate). Jazz asked for it after the
+NewTechApac busway page. Full spec: `.claude/skills/svg-diagram/references/annotated-object-style.md`.
+
+**The split: nano banana draws the OBJECT, SVG draws the PHYSICS.**
+
+1. Generate a clean product-style render of the object — one job, no text, plain background,
+   3/4 or isometric view, consistent lighting. Prompt shape:
+   > "A clean 3D product render of ⟨object⟩, three-quarter view, neutral studio lighting,
+   > plain uniform background, no scene, no environment, no people. Absolutely no text, no
+   > letters, no numbers, no labels, no logos anywhere in the image."
+2. **Reuse that ONE render across all three panels.** Same object, three different overlays —
+   that repetition is the whole teaching mechanism. Regenerating a new object per panel throws
+   it away and Jazz will see three unrelated pictures.
+3. Overlay in SVG/HTML on top of the `<img>`: flow arrows on panel 1, exploded drop-in dashed
+   line + ghost outline on panel 2, wavy heat arrows on panel 3. Plus the HUD-bracket title chip
+   and the body copy. Everything text-shaped stays in the DOM.
+4. Position the overlay with a wrapper (`position:relative` + absolutely-positioned SVG at
+   `inset:0`, `viewBox` matched to the image aspect) so it scales with the render.
+
+Why bother: the image model gives you an object that looks real, which no SVG will; the DOM
+overlay keeps the labels crisp, selectable, translatable and theme-aware, which no PNG will.
+Neither half works alone.
 
 ## Gotchas
 
