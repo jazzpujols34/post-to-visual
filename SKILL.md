@@ -1,6 +1,6 @@
 ---
 name: post-to-visual
-description: Turn an article, post, or long note into a 圖文好讀版 — a single-file, illustrated, easy-to-read HTML page with AI-generated editorial illustrations and SVG data-viz, optionally translated to 繁體中文. Use when the user wants to "make this readable", "turn this post into a nice page", "圖文版", "visualize this article", or share a writeup with a team. NOT for slide decks (use frontend-slides) or standalone images (use generate-gallery-art).
+description: Turn an article, post, or long note into a 圖文好讀版 — a single-file, illustrated, easy-to-read HTML page with AI-generated editorial illustrations and SVG data-viz, optionally translated to 繁體中文. Use when the user wants to "make this readable", "turn this post into a nice page", "圖文版", "visualize this article", or share a writeup with a team. NOT for slide decks (use frontend-slides) or standalone images.
 ---
 
 # Skill: Post → Visual (圖文好讀版)
@@ -17,7 +17,7 @@ re-read or share. Output is one self-contained HTML file + an `assets/images/` f
 ## What this skill is (and isn't)
 
 - It **is** the pipeline order + the nano-banana recipe + a toolkit.
-- It is **not** an HTML template. Per root CLAUDE.md: don't templatize HTML, decide what
+- It is **not** an HTML template. Don't templatize HTML, decide what
   the artifact does and prompt for it. Structure each post on its own merits.
 
 ## What ships with the skill
@@ -36,8 +36,8 @@ re-read or share. Output is one self-contained HTML file + an `assets/images/` f
 - `scripts/cli.py` (`p2v`) — standalone CLI (new / palette / images / verify / gallery / serve)
   so non-Claude-Code users can scaffold + check pages. `README.md` has the quickstart; `LICENSE` is MIT.
 - `knowledge/{nano-banana-images,v2-standalone-structure,anti-ai-writing}.md` — bundled so the
-  skill is self-contained. In this monorepo they mirror `.claude/knowledge/`; if you edit the
-  originals there, re-copy them here.
+  skill is self-contained for standalone users. In this monorepo, read `.claude/knowledge/<file>`
+  (canonical); these copies may lag behind it.
 - `README.md` — quickstart + config. `examples/` — a runnable, no-API-key sample.
 
 ## The pipeline
@@ -212,8 +212,8 @@ crowding, whether the metaphor reads) — you still look.
 Step 7 proves the page *renders*; step 8 proves it does its job. The page has two jobs and
 both must pass: **capture everything the source says**, and **make it understandable to a
 non-specialist**. Jazz reads these to build real tech judgment (he invests on it), so a
-sentence he can't follow is a failure, not a nitpick. Follow root CLAUDE.md **"Review
-discipline"**: ENUMERATE FIRST, check EACH, never "the main points".
+sentence he can't follow is a failure, not a nitpick. Follow the `review-claims` skill:
+enumerate first, check each, never "the main points".
 
 **A. Completeness — did we drop anything from the source?**
 1. Build the checklist from BOTH inputs — the text fetch AND the step-1.5 figure pass.
@@ -249,15 +249,13 @@ can't follow). Fix them all, then restate the final counts. "Looks thorough" is 
 
 ## Reference implementation
 
-`Reference-post/alex-lieberman-30-days-of-ai/pages/day1-software-factory.html` (+ its
-`day1-software-factory-assets/`) — Alex Lieberman's "Software Factory" post turned into a
-繁中 圖文好讀版 (hero + metaphor + ladder illustrations from nano banana; level-matrix +
-climb + readiness-spectrum as SVG; interactive 5-question self-assessment; favicon + OG).
-`day1-software-factory-assets/gen_images.py` is the original per-job script the reusable
-`scripts/gen_illustrations.py` was generalized from. Series index + folder convention:
-`Reference-post/alex-lieberman-30-days-of-ai/README.md` (posts/ + pages/, `dayN-<slug>` prefix).
+`examples/art-of-war-laying-plans/` in this skill folder is the runnable reference page.
 
 ## Gotchas
+
+- **An SVG with `min-width` inside a `.grid` card blows out the whole page on phones (cpo-testing, 2026-09-17).** Grid items default to `min-width:auto`, so the column widens to the SVG's min-width even inside an `overflow-x:auto` wrapper. At 400px the page body scrolled to 1016px. Always add `.grid>*,.card-diagram{min-width:0}`. Check with `document.documentElement.scrollWidth` vs `innerWidth` at a 400px viewport.
+- **Don't use `fill="context-stroke"` in SVG arrow markers.** Browser support is uneven. Define one marker per colour with an explicit `fill` instead.
+- **SVG paint order: draw the substrate rect BEFORE the thin lines that sit on it.** A waveguide line drawn before the wafer rect was painted over and silently vanished; it showed only as a label pointing at nothing.
 
 - **LOCKED FORMAT (Jazz, 2026-07-24, after memory-hierarchy + agentic-app-server review
   rounds): the approved page shape is —** (a) every `sec-lead` / `hero-sub` / TLDR broken into
