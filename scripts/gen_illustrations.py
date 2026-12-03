@@ -19,14 +19,20 @@ Spec file (JSON):
 Run with an interpreter that has google-genai installed (a venv or pipx works):
   python3 gen_illustrations.py spec.json
 
-GEMINI_API_KEY is read from the environment, or from --env <file>, or auto-discovered
-from common .env locations (see ENV_CANDIDATES below).
+Providers (--provider, spec "provider", or env P2V_PROVIDER; default gemini):
+  gemini  Gemini API with GEMINI_API_KEY.
+  vertex  Vertex AI, no API key. Needs GOOGLE_CLOUD_PROJECT; optional GOOGLE_CLOUD_LOCATION
+          (default global). Auth = Application Default Credentials, or set
+          P2V_GCLOUD_ACCOUNT to use that account's `gcloud auth print-access-token`.
+All of these are read from the environment, from --env <file>, or from auto-discovered
+.env files (see env_candidates below).
 """
 
 import argparse
 import json
 import os
 import signal
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -42,7 +48,7 @@ except ImportError:
         "  (a virtualenv or pipx-managed Python is simplest)"
     )
 
-MODEL = os.environ.get("NANO_BANANA_MODEL", "gemini-3.1-flash-image-preview")  # do NOT downgrade to 2.0
+MODEL = os.environ.get("NANO_BANANA_MODEL", "gemini-nano-banana-2.1")  # do NOT downgrade to 2.0
 TIMEOUT_S = 150
 
 
@@ -62,17 +68,22 @@ def env_candidates(spec_path: Path) -> list[Path]:
     return cands
 
 
-def load_key(env_arg: str | None, spec_path: Path) -> str:
-    """Resolve the image-provider key. Order: existing env var, --env file, then the
-    discovered .env candidates. No key -> exit with the SVG-only fallback explained."""
+def load_env_files(env_arg: str | None, spec_path: Path) -> None:
+    """Load provider settings. Existing env vars win, then --env, then the discovered
+    .env candidates in order (load_dotenv never overrides a variable already set)."""
     if env_arg:
         load_dotenv(env_arg)
-    if not os.environ.get("GEMINI_API_KEY"):
-        for cand in env_candidates(spec_path):
-            if cand.exists():
-                load_dotenv(cand)
-                if os.environ.get("GEMINI_API_KEY"):
-                    break
+    for cand in env_candidates(spec_path):
+        if cand.exists():
+            load_dotenv(cand)
+
+
+def resolve_provider(cli: str | None, spec: dict) -> str:
+    return (cli or spec.get("provider") or os.environ.get("P2V_PROVIDER") or "gemini").lower()
+
+
+def load_key() -> str:
+    """Return GEMINI_API_KEY. No key -> exit with the SVG-only fallback explained."""
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
         sys.exit(
@@ -83,6 +94,43 @@ def load_key(env_arg: str | None, spec_path: Path) -> str:
             "            page is fully valid with zero AI images — see SKILL.md step 2."
         )
     return key
+
+
+def vertex_credentials():
+    """None = Application Default Credentials. With P2V_GCLOUD_ACCOUNT set, use that
+    gcloud account's access token instead, without touching the gcloud default."""
+    account = os.environ.get("P2V_GCLOUD_ACCOUNT")
+    if not account:
+        return None
+    from google.oauth2.credentials import Credentials
+    try:
+        out = subprocess.run(
+            ["gcloud", "auth", "print-access-token", f"--account={account}"],
+            capture_output=True, text=True, check=True,
+        )
+    except (subprocess.CalledProcessError, FileNotFoundError) as e:
+        sys.exit(f"Could not get a Vertex token for {account} ({e}).\n"
+                 f"  Re-auth:  gcloud auth login {account}")
+    return Credentials(out.stdout.strip())
+
+
+def make_client(provider: str, env_arg: str | None, spec_path: Path):
+    load_env_files(env_arg, spec_path)
+    if provider == "gemini":
+        return genai.Client(api_key=load_key())
+    if provider == "vertex":
+        project = os.environ.get("GOOGLE_CLOUD_PROJECT")
+        if not project:
+            sys.exit("provider 'vertex' needs GOOGLE_CLOUD_PROJECT (env, --env file or a\n"
+                     "  discovered .env). Optional: GOOGLE_CLOUD_LOCATION, P2V_GCLOUD_ACCOUNT.")
+        return genai.Client(
+            vertexai=True,
+            project=project,
+            location=os.environ.get("GOOGLE_CLOUD_LOCATION", "global"),
+            credentials=vertex_credentials(),
+        )
+    sys.exit(f"provider '{provider}' not implemented: use 'gemini' or 'vertex'. "
+             "Add an adapter in gen_illustrations.py, or run SVG-only (no images).")
 
 
 def _timeout(signum, frame):
@@ -130,8 +178,8 @@ def generate(client, name: str, prompt: str, out_dir: Path, temperature: float) 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("spec", help="path to JSON spec")
-    ap.add_argument("--env", help="path to a .env file holding the provider key")
-    ap.add_argument("--provider", help="image provider (default: spec 'provider' or 'gemini')")
+    ap.add_argument("--env", help="path to a .env file holding provider settings")
+    ap.add_argument("--provider", help="gemini or vertex (default: spec 'provider', env P2V_PROVIDER, else gemini)")
     args = ap.parse_args()
 
     spec_path = Path(args.spec).resolve()
@@ -140,12 +188,10 @@ def main():
     if not jobs:
         sys.exit("spec has no 'jobs'")
 
-    # Provider seam. Only gemini ships today; to add one (OpenAI, Flux, local), implement
-    # a generate(client, name, prompt, out_dir, temperature)->bool and register it here.
-    provider = (args.provider or spec.get("provider") or "gemini").lower()
-    if provider != "gemini":
-        sys.exit(f"provider '{provider}' not implemented — only 'gemini' ships today. "
-                 "Add an adapter in gen_illustrations.py, or run SVG-only (no images).")
+    # Provider seam: gemini and vertex share the google-genai client; another provider
+    # (OpenAI, Flux, local) needs its own client in make_client and a generate() adapter.
+    load_env_files(args.env, spec_path)
+    provider = resolve_provider(args.provider, spec)
 
     palette = spec.get("palette", "")
     temperature = float(spec.get("temperature", 0.7))
@@ -155,7 +201,7 @@ def main():
     out_dir = (spec_path.parent / out_spec) if out_spec else (spec_path.parent / "images")
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    client = genai.Client(api_key=load_key(args.env, spec_path))
+    client = make_client(provider, args.env, spec_path)
 
     ok = 0
     items = list(jobs.items())

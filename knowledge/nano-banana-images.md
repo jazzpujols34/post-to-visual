@@ -23,12 +23,15 @@ real schematic belongs. A 示意圖 *next to* a cross-section is good; a 示意�
 
 ## The env recipe (the part you forget)
 
-- **Model:** `gemini-3.1-flash-image-preview` ("nano banana"). Never downgrade to 2.0.
+- **Model:** `gemini-nano-banana-2.1` ("nano banana"; override with `NANO_BANANA_MODEL`). Never downgrade to 2.0.
+  `gemini-3.1-flash-image-preview` is gone on Vertex AI (404, checked 2026-12-03).
 - **Interpreter:** a base/system Python often lacks `google.genai`. Use a venv that has it
   (`pip install google-genai python-dotenv`); check with `python3 -c "import google.genai"`.
-- **API key:** set `GEMINI_API_KEY` in the environment or a `.env`. The reusable script
-  (`scripts/gen_illustrations.py`) auto-discovers a `.env` near the spec, up to the repo
-  root, or at `~/.config/post-to-visual/.env`.
+- **Auth, two providers:** `gemini` = `GEMINI_API_KEY`; `vertex` = Vertex AI with no key
+  (`P2V_PROVIDER=vertex`, `GOOGLE_CLOUD_PROJECT`, optional `GOOGLE_CLOUD_LOCATION` (default
+  `global`) and `P2V_GCLOUD_ACCOUNT` to use that gcloud account's token instead of ADC). The
+  reusable script (`scripts/gen_illustrations.py`) reads these from the environment or from a
+  `.env` near the spec, up to the repo root, or at `~/.config/post-to-visual/.env`.
 - **Call shape:** `client.models.generate_content_stream(model=..., contents=prompt,
   config=types.GenerateContentConfig(temperature=0.7, response_modalities=["IMAGE","TEXT"]))`,
   then read `chunk.parts[].inline_data.data` (PNG bytes). Wrap in a SIGALRM timeout
@@ -103,8 +106,9 @@ Neither half works alone.
 **The key is configurable** (no longer pinned to one machine): `gen_illustrations.py` reads
 `GEMINI_API_KEY` from the env, or `--env path/to/.env`, or auto-discovers a `.env` in the
 spec's folder / up to the repo root / `~/.config/post-to-visual/.env`. No key → it exits with
-the SVG-only instructions above. Provider is pluggable (`"provider"` in the spec or `--provider`);
-only `gemini` ships today, with a documented seam to add OpenAI/Flux/local later.
+the SVG-only instructions above. Provider: `"provider"` in the spec, `--provider`, or env
+`P2V_PROVIDER`; `gemini` (API key) and `vertex` (keyless, see the env recipe) ship today, with a
+seam to add OpenAI/Flux/local later.
 
 ## Spec JSON shape
 Write a JSON spec and run `python3 scripts/gen_illustrations.py path/to/<slug>.spec.json`:

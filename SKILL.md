@@ -99,7 +99,7 @@ A post-to-visual page is fully valid with zero AI images: carry it on the `asset
 diagrams + strong typography + pull-quotes. Pure-prose essays often look *better* without
 stock-feel illustrations. Just skip this step and lean on step 3.
 
-**The key is configurable** (env var, `--env`, or an auto-discovered `.env`; provider is pluggable).
+**The key is configurable** (env var, `--env`, or an auto-discovered `.env`; provider `gemini` with an API key or keyless `vertex`).
 No key → `gen_illustrations.py` exits with the SVG-only instructions above. Details in `knowledge/nano-banana-images.md`.
 
 Write a JSON spec and run the reusable script (any Python with `google-genai` +

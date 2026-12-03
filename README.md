@@ -109,8 +109,10 @@ Point your agent at `AGENTS.md` and it can build or extend a page without breaki
 
 ## Config
 
-- **API key** (only for AI images): set `GEMINI_API_KEY`, or pass `--env path/to/.env`, or drop a
-  `.env` in the spec's folder / up to the repo root / `~/.config/post-to-visual/.env`.
+- **Image provider** (only for AI images): set `GEMINI_API_KEY`, or use Vertex AI with no key
+  (`P2V_PROVIDER=vertex` + `GOOGLE_CLOUD_PROJECT`; see `knowledge/nano-banana-images.md`). Put
+  these in the env, pass `--env path/to/.env`, or drop a `.env` in the spec's folder / up to the
+  repo root / `~/.config/post-to-visual/.env`.
 - **Palette**: pick `editorial` / `pine` / `slate` from `assets/themes.css`, or generate your own
   with `p2v palette "#yourhex"`. Color names in the CSS are *roles* (primary, secondary…), so
   diagrams keep working when you swap palettes — only the hues change.

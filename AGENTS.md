@@ -17,7 +17,7 @@ in [`SKILL.md`](SKILL.md); read it before building a page.
 | `SKILL.md` | Follow the build pipeline (read → structure → visualize → assemble → verify) |
 | `scripts/verify.py` | Check a page. **Run before you call any page done.** `--json` for parsing |
 | `scripts/gen_palette.py` | Make a contrast-safe palette from one hex |
-| `scripts/gen_illustrations.py` | Optional AI images (needs `GEMINI_API_KEY`) |
+| `scripts/gen_illustrations.py` | Optional AI images (`GEMINI_API_KEY`, or keyless Vertex AI via `P2V_PROVIDER=vertex`) |
 | `scripts/cli.py` | `p2v` — scaffold / palette / images / verify / gallery / serve |
 | `assets/svg-recipes/recipes.html` | Copy a diagram pattern (read the file's source) |
 | `assets/themes.css` | Palette token blocks to paste into a page |
