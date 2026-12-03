@@ -23,6 +23,7 @@ in [`SKILL.md`](SKILL.md); read it before building a page.
 | `assets/themes.css` | Palette token blocks to paste into a page |
 | `assets/components/components.html` | Optional interactive widgets |
 | `knowledge/*.md` | Writing rules + single-file-HTML structure rules |
+| `knowledge/svg-craft.md`, `knowledge/page-craft.md` | SVG stories and recipes (read at step 3); page format, titles, translation register (steps 4, 6) |
 | `examples/` | A correct reference build to imitate |
 
 ## Golden rules — do not break these

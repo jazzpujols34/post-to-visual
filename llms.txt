@@ -25,6 +25,8 @@ Open Graph; don't templatize; gloss jargon).
 - [Interactive components](assets/components/components.html): 6 optional vanilla-JS widgets
 - [Writing rules](knowledge/anti-ai-writing.md): how to keep prose specific and non-AI-sounding
 - [HTML structure rules](knowledge/v2-standalone-structure.md): single-file, light+dark, layout conventions
+- [SVG craft](knowledge/svg-craft.md): arrowhead markers, paint order, grid overflow, dark-mode solids, annotated-photo figures
+- [Page craft](knowledge/page-craft.md): page format, hero rhythm, section titles, translation register, corner credits
 
 ## Example
 - [Art of War — Laying Plans](examples/art-of-war-laying-plans/laying-plans.html): a complete, no-API-key, SVG-only build

@@ -99,3 +99,26 @@ Neither half works alone.
 - If text sneaks into an image anyway, regenerate — don't ship garbled glyphs.
 - Browse/QA over `file://` is blocked by gstack-browse; serve with
   `python3 -m http.server` and hit `localhost` to screenshot-verify.
+
+## Key configuration (moved from SKILL.md step 2)
+**The key is configurable** (no longer pinned to one machine): `gen_illustrations.py` reads
+`GEMINI_API_KEY` from the env, or `--env path/to/.env`, or auto-discovers a `.env` in the
+spec's folder / up to the repo root / `~/.config/post-to-visual/.env`. No key → it exits with
+the SVG-only instructions above. Provider is pluggable (`"provider"` in the spec or `--provider`);
+only `gemini` ships today, with a documented seam to add OpenAI/Flux/local later.
+
+## Spec JSON shape
+Write a JSON spec and run `python3 scripts/gen_illustrations.py path/to/<slug>.spec.json`:
+Spec shape (`jobs` = name → prompt; `palette` is appended to every job; `out_dir` is
+relative to the spec file):
+```json
+{
+  "out_dir": "<slug>-assets/images",
+  "palette": "Limited flat palette: deep indigo (#4F46E5), teal (#0D9488), amber (#F59E0B), coral (#F87171), on off-white (#FAFAF8). Flat editorial vector, thin linework, generous negative space, no gradients. Absolutely no text, no letters, no numbers, no labels anywhere.",
+  "jobs": { "hero": "A wide 16:9 isometric illustration of ...", "metaphor": "A split-scene ..." }
+}
+```
+
+## Spec folder layout
+- Keep the build-input spec in a sibling `specs/` folder (`specs/<slug>.spec.json`) with `"out_dir": "../pages/<slug>-assets/images"` (resolved relative to the spec file), never inside the deliverable folder or `*-assets/`, so a deploy that copies the assets folder cannot ship prompts.
+- Name the asset folder with the live slug only: `<slug>-assets/`.
